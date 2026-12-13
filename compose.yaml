@@ -1,0 +1,21 @@
+services:
+  weldscope:
+    build: .
+    ports:
+      - "127.0.0.1:${WELD_PORT:-8000}:8000"
+    volumes:
+      - type: bind
+        source: ${WELD_WEIGHTS_HOST:-./runs/weld_detection/weights/best.pt}
+        target: /models/best.pt
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json, urllib.request; assert json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3))['ready']"
+      interval: 10s
+      timeout: 5s
+      start_period: 45s

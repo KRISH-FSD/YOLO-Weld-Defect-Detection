@@ -1,0 +1,8 @@
+path: "C:/Users/krish/Desktop/PRO IT BRIDGE/DEEP LEARNING/YOLO PROJECT/dataset"
+
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 3
+names: ['Bad Weld', 'Good Weld', 'Defect']
