@@ -47,16 +47,19 @@ class Detector:
         os.environ.setdefault("YOLO_AUTOINSTALL", "false")
         try:
             self.model = load_weld_model(weights)
-            import torch
-
             device = os.environ.get("WELD_DEVICE", "auto")
-            if device == "auto":
-                device = "0" if torch.cuda.is_available() else "cpu"
-            if device == "cpu":
-                torch.set_num_threads(min(4, os.cpu_count() or 1))
-            elif device.isdecimal() and int(device) >= torch.cuda.device_count():
-                raise RuntimeError(f"CUDA device {device} is unavailable")
-            self.device = device
+            if getattr(self.model, "backend", None) == "onnx":
+                self.device = "cpu" if device in ("auto", "cpu") else device
+            else:
+                import torch
+
+                if device == "auto":
+                    device = "0" if torch.cuda.is_available() else "cpu"
+                if device == "cpu":
+                    torch.set_num_threads(min(4, os.cpu_count() or 1))
+                elif device.isdecimal() and int(device) >= torch.cuda.device_count():
+                    raise RuntimeError(f"CUDA device {device} is unavailable")
+                self.device = device
             self.error = None
         except FileNotFoundError:
             logger.error("Weld weights are missing at %s", weights)

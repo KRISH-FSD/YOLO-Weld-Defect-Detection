@@ -4,6 +4,8 @@
 !Script/
 Script/*
 !Script/weld_inference.py
+!models/
+!models/best.onnx
 !weld_api/
 !weld_api/*.py
 !frontend/

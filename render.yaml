@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: weldscope
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: WELD_DEVICE
+        value: cpu
+      - key: WELD_WEIGHTS
+        value: /models/best.onnx
