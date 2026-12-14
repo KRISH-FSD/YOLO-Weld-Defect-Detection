@@ -1,17 +1,25 @@
 import {
-  Camera, ImagePlus, Pause, Play, Square, Upload, Video,
+  Camera, Image, ImagePlus, Pause, Play, Square, Upload, Video,
 } from 'lucide-react'
 import {
-  useEffect, useRef, useState, type CSSProperties, type RefObject, type SyntheticEvent,
+  useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject, type SyntheticEvent,
 } from 'react'
 import type { Detection, Mode } from './api'
 import { uploadTypes } from './useUpload'
+
+const modes = [
+  { id: 'image', label: 'Image', icon: Image },
+  { id: 'video', label: 'Video', icon: Video },
+  { id: 'webcam', label: 'Webcam', icon: Camera },
+] as const
 
 export const tones = { 'Good Weld': 'good', 'Bad Weld': 'bad', Defect: 'defect' } as const
 export const percent = (confidence: number) => Math.round(confidence * 100) + '%'
 
 interface PreviewProps {
   mode: Mode
+  onChooseMode: (mode: Mode, focusTab?: boolean) => void
+  pendingTabFocus: RefObject<boolean>
   source: { url: string; name: string } | null
   video: RefObject<HTMLVideoElement | null>
   detections: Detection[]
@@ -37,15 +45,37 @@ interface PreviewProps {
 }
 
 export function InspectionPreview(props: PreviewProps) {
-  const { mode, source, video, busy, cameraState, playback } = props
+  const { mode, onChooseMode, pendingTabFocus, source, video, busy, cameraState, playback } = props
   const stage = useRef<HTMLDivElement>(null)
   const picker = useRef<HTMLInputElement>(null)
+  const tabs = useRef<(HTMLButtonElement | null)[]>([])
   const [viewport, setViewport] = useState({ width: 0, height: 0 })
   const [media, setMedia] = useState<{ identity: string; width: number; height: number } | null>(null)
   const webcam = mode === 'webcam'
   const live = cameraState === 'live'
   const active = webcam ? live : source !== null
   const identity = source?.url ?? mode
+
+  useEffect(() => {
+    if (pendingTabFocus.current) {
+      pendingTabFocus.current = false
+      const activeIndex = modes.findIndex((entry) => entry.id === mode)
+      tabs.current[activeIndex]?.focus()
+    }
+  }, [mode, pendingTabFocus])
+
+  function moveTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next: number
+    switch (event.key) {
+      case 'ArrowRight': next = (index + 1) % modes.length; break
+      case 'ArrowLeft': next = (index + modes.length - 1) % modes.length; break
+      case 'Home': next = 0; break
+      case 'End': next = modes.length - 1; break
+      default: return
+    }
+    event.preventDefault()
+    onChooseMode(modes[next].id, true)
+  }
 
   useEffect(() => {
     if (!stage.current) return
@@ -73,37 +103,60 @@ export function InspectionPreview(props: PreviewProps) {
 
   return (
     <section className="preview-card surface" aria-labelledby="preview-title">
-      <header className="preview-header flex items-center justify-between gap-3">
+      <header className="preview-header flex flex-wrap items-center justify-between gap-2.5">
         <div className="preview-heading flex min-w-0 items-center">
           <h2 id="preview-title">Inspection preview</h2>
           {source && <span className="source-name truncate" title={source.name}>{source.name}</span>}
           {live && webcam && <span className="source-name live-label"><span aria-hidden="true" />Live camera</span>}
         </div>
-        {webcam ? (
-          <button className="primary-action" type="button" onClick={props.cameraAction}>
-            {cameraState === 'idle' ? <Camera size={18} /> : <Square size={16} />}
-            <span>{cameraState === 'idle' ? 'Start camera' : 'Stop camera'}</span>
-          </button>
-        ) : (
-          <>
-            <input
-              ref={picker}
-              className="sr-only"
-              type="file"
-              aria-label={'Upload ' + inputName}
-              tabIndex={-1}
-              accept={uploadTypes[mode]}
-              onChange={(event) => {
-                const file = event.target.files?.[0]
-                event.target.value = ''
-                if (file) props.upload(file)
-              }}
-            />
-            <button type="button" className="primary-action" onClick={() => picker.current?.click()}>
-              <Upload size={20} aria-hidden="true" /><span>Upload {inputName}</span>
+        <div className="preview-actions flex items-center gap-2.5">
+          <div id="inspection-input" className="mode-tabs inline-grid grid-cols-3" role="tablist"
+            aria-label="Inspection input" tabIndex={-1}>
+            {modes.map(({ id, label, icon: Icon }, index) => (
+              <button
+                key={id}
+                type="button"
+                className="mode-tab flex items-center justify-center"
+                role="tab"
+                aria-selected={id === mode}
+                aria-controls="inspection-panel"
+                id={'tab-' + id}
+                tabIndex={id === mode ? 0 : -1}
+                ref={(button) => { tabs.current[index] = button }}
+                onClick={() => onChooseMode(id)}
+                onKeyDown={(event) => moveTab(event, index)}
+              >
+                <Icon size={16} strokeWidth={1.9} aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+          {webcam ? (
+            <button className="primary-action" type="button" onClick={props.cameraAction}>
+              {cameraState === 'idle' ? <Camera size={18} /> : <Square size={16} />}
+              <span>{cameraState === 'idle' ? 'Start camera' : 'Stop camera'}</span>
             </button>
-          </>
-        )}
+          ) : (
+            <>
+              <input
+                ref={picker}
+                className="sr-only"
+                type="file"
+                aria-label={'Upload ' + inputName}
+                tabIndex={-1}
+                accept={uploadTypes[mode]}
+                onChange={(event) => {
+                  const file = event.target.files?.[0]
+                  event.target.value = ''
+                  if (file) props.upload(file)
+                }}
+              />
+              <button type="button" className="primary-action" onClick={() => picker.current?.click()}>
+                <Upload size={18} aria-hidden="true" /><span>Upload {inputName}</span>
+              </button>
+            </>
+          )}
+        </div>
       </header>
 
       <div className="inspection-stage" ref={stage}>

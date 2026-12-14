@@ -14,101 +14,51 @@ async function dragFile(target: Locator, fixture: string, name: string, eventNam
   }, { bytes, name, eventName })
 }
 
-test('hero rotates its headline and respects reduced motion', async ({ page }, info) => {
+test('hero is centered, rotates its outlined headline, and respects reduced motion', async ({ page }, info) => {
   await page.goto('/')
+  const hero = page.getByRole('region', { name: 'Inspect welds.' })
   await expect(page.getByRole('heading', { name: 'Inspect welds.' })).toBeVisible()
   const first = page.getByText('Image by image.', { exact: true })
   const second = page.getByText('Frame by frame.', { exact: true })
   const animatedLine = page.locator('[data-hero-phrase]')
   await expect(animatedLine).toHaveCount(1)
   await expect(first).toBeVisible()
-  await expect(first).toHaveCSS('font-family', /Beau Rivage/)
-  await expect.poll(() => page.evaluate(() =>
-    Array.from(document.fonts).some((face) => face.family === 'Beau Rivage' && face.status === 'loaded'),
-  )).toBeTruthy()
-  const pause = page.getByRole('button', { name: 'Pause hero animation' })
+  await expect(first).toHaveCSS('font-family', /Poppins/)
+  await expect(first).toHaveCSS('color', 'rgba(0, 0, 0, 0)')
+  const cta = page.getByRole('link', { name: 'Start inspection' })
+  const heroBox = (await hero.boundingBox())!
+  const ctaBox = (await cta.boundingBox())!
+  expect(Math.abs((ctaBox.x + ctaBox.width / 2) - (heroBox.x + heroBox.width / 2))).toBeLessThan(8)
   if (info.project.name === 'mobile') {
-    await expect(pause).toBeHidden()
     await expect(second).toBeHidden()
   } else {
     await expect(second).toBeVisible()
     await expect(second).toHaveCSS('opacity', '1')
     await expect(first).toHaveCount(0)
-    await pause.click()
-    await expect(page.getByRole('button', { name: 'Play hero animation' })).toBeVisible()
   }
-  const artwork = page.locator('.comparison-fallback')
-  await expect.poll(() => artwork.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBe(1280)
-  await page.getByRole('link', { name: 'Start inspection' }).click()
+  await cta.click()
   await expect(page).toHaveURL(/#inspection-input$/)
   await expect(page.getByRole('tablist', { name: 'Inspection input' })).toBeInViewport()
 })
 
-test('light hero background drifts, follows the pointer, and honors motion settings', async ({ page }, info) => {
+test('interactive smooth lines hero responds to pointer movement and honors motion settings', async ({ page }, info) => {
   await page.goto('/')
   const hero = page.getByRole('region', { name: 'Inspect welds.' })
   const light = hero.locator('.hero-pointer-light')
-  const field = hero.locator('.hero-light-field')
+  const lines = hero.locator('.hero-lines-canvas')
+  await expect(lines).toBeVisible()
   if (info.project.name === 'mobile') {
     await expect(light).toHaveCSS('opacity', '0')
-    const original = await field.evaluate((node) => getComputedStyle(node).transform)
-    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
-    await expect(field).toHaveCSS('transform', original)
     return
   }
 
-  const initialField = await field.evaluate((node) => getComputedStyle(node).transform)
-  await expect.poll(() => field.evaluate((node) => getComputedStyle(node).transform)).not.toBe(initialField)
   const xPosition = () => light.evaluate((node) => new DOMMatrixReadOnly(getComputedStyle(node).transform).m41)
   const bounds = (await hero.boundingBox())!
   await page.mouse.move(bounds.x + bounds.width * .18, bounds.y + bounds.height * .22)
+  await expect(lines).toHaveAttribute('data-pointer-active', 'true')
   const left = await xPosition()
   await page.mouse.move(bounds.x + bounds.width * .82, bounds.y + bounds.height * .22)
   await expect.poll(xPosition).toBeGreaterThan(left + 100)
-
-  await page.getByRole('button', { name: 'Pause hero animation' }).click()
-  const stoppedAt = await xPosition()
-  await page.mouse.move(bounds.x + bounds.width * .88, bounds.y + bounds.height * .22)
-  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
-  expect(await xPosition()).toBe(stoppedAt)
-})
-
-test('3D example lets users select each weld and rotate its bounding boxes', async ({ page }, info) => {
-  await page.goto('/')
-  const comparison = page.getByRole('figure', { name: 'Weld comparison' })
-  const stage = comparison.locator('.comparison-stage')
-  await expect(stage).toHaveAttribute('data-view', '3d')
-  const good = comparison.getByRole('button', { name: 'Good Weld' })
-  const bad = comparison.getByRole('button', { name: 'Bad Weld' })
-  await expect(good).toHaveAttribute('aria-pressed', 'true')
-  await bad.click()
-  await expect(bad).toHaveAttribute('aria-pressed', 'true')
-  await expect(good).toHaveAttribute('aria-pressed', 'false')
-  await expect(comparison.getByRole('status')).toContainText('visible pits and spatter')
-  const position = () => bad.evaluate((button) => button.style.getPropertyValue('--box-left'))
-  const beforeArrow = await position()
-  expect(beforeArrow).not.toBe('')
-  await comparison.getByRole('button', { name: 'Rotate sample right' }).click()
-  await expect.poll(position).not.toBe(beforeArrow)
-  await expect.poll(() => stage.evaluate((element) => {
-    const stage = element.getBoundingClientRect()
-    return Array.from(element.querySelectorAll('button')).every((box) => {
-      const { left, right, top, bottom } = box.getBoundingClientRect()
-      return left >= stage.left && right <= stage.right && top >= stage.top && bottom <= stage.bottom
-    })
-  })).toBeTruthy()
-
-  if (info.project.name === 'desktop') {
-    const canvas = comparison.locator('canvas')
-    await canvas.scrollIntoViewIfNeeded()
-    const area = (await canvas.boundingBox())!
-    const oldStyle = await position()
-    await page.mouse.move(area.x + area.width * .4, area.y + area.height * .19)
-    await page.mouse.down()
-    await page.mouse.move(area.x + area.width * .52, area.y + area.height * .19, { steps: 6 })
-    await page.mouse.up()
-    await expect.poll(position).not.toBe(oldStyle)
-  }
 })
 
 test('image upload supports keyboard-linked boxes, original view, and confidence filtering', async ({ page }, info) => {

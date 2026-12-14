@@ -9,11 +9,12 @@ export function useReveal(ref: RefObject<HTMLElement | null>, kind: 'heading' | 
       const target = kind === 'heading' ? ref.current!.querySelectorAll('[data-word]') : ref.current
       gsap.from(target, {
         opacity: kind === 'heading' ? 0 : 0.65,
-        y: kind === 'heading' ? 11 : 5,
-        duration: kind === 'heading' ? 0.45 : 0.24,
-        stagger: kind === 'heading' ? 0.085 : 0,
+        y: kind === 'heading' ? 14 : 5,
+        filter: kind === 'heading' ? 'blur(12px)' : 'blur(4px)',
+        duration: kind === 'heading' ? 0.6 : 0.28,
+        stagger: kind === 'heading' ? 0.1 : 0,
         ease: 'power2.out',
-        clearProps: 'transform,opacity',
+        clearProps: 'transform,opacity,filter',
       })
     })
     return () => motion.revert()

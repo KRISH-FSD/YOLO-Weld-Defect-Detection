@@ -1,5 +1,5 @@
 import { AlertCircle, Check, CircleAlert, ScanLine, TriangleAlert, X } from 'lucide-react'
-import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { frameAt, type Detection, type Mode } from './api'
 import { InspectionPreview, percent, tones } from './InspectionPreview'
 import { useReveal, useSelectionFlash } from './motion'
@@ -10,13 +10,23 @@ const icons = { 'Good Weld': Check, 'Bad Weld': X, Defect: AlertCircle }
 
 interface WorkbenchProps {
   mode: Mode
+  onChooseMode: (mode: Mode, focusTab?: boolean) => void
+  pendingTabFocus: RefObject<boolean>
   threshold: number
   setThreshold: (threshold: number) => void
   draggingFile: boolean
   droppedFile: File | null
 }
 
-export function Workbench({ mode, threshold, setThreshold, draggingFile, droppedFile }: WorkbenchProps) {
+export function Workbench({
+  mode,
+  onChooseMode,
+  pendingTabFocus,
+  threshold,
+  setThreshold,
+  draggingFile,
+  droppedFile,
+}: WorkbenchProps) {
   const section = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const isVideo = mode === 'video'
@@ -108,7 +118,8 @@ export function Workbench({ mode, threshold, setThreshold, draggingFile, dropped
     >
       <div className="preview-column min-w-0">
         <InspectionPreview
-          mode={mode} source={upload.source} video={video} detections={detections}
+          mode={mode} onChooseMode={onChooseMode} pendingTabFocus={pendingTabFocus}
+          source={upload.source} video={video} detections={detections}
           selected={selected} select={select} annotated={annotated} changeView={setAnnotated}
           upload={replace} draggingFile={draggingFile} busy={busy} cameraState={webcam.state}
           cameraAction={() => {

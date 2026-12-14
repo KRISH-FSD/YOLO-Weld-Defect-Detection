@@ -1,15 +1,9 @@
-import { Camera, Image, ScanLine, Video } from 'lucide-react'
-import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent } from 'react'
+import { ScanLine } from 'lucide-react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { errorMessage, getHealth, type Mode, type ModelStatus } from './api'
 import { Hero } from './Hero'
 import { getUploadMode } from './useUpload'
 import { Workbench } from './Workbench'
-
-const modes = [
-  { id: 'image', label: 'Image', icon: Image },
-  { id: 'video', label: 'Video', icon: Video },
-  { id: 'webcam', label: 'Webcam', icon: Camera },
-] as const
 
 export function App() {
   const [mode, setMode] = useState<Mode>('image')
@@ -18,7 +12,7 @@ export function App() {
   const [draggingFile, setDraggingFile] = useState(false)
   const [droppedFile, setDroppedFile] = useState<File | null>(null)
   const [dropError, setDropError] = useState('')
-  const tabs = useRef<(HTMLButtonElement | null)[]>([])
+  const pendingTabFocus = useRef(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -90,24 +84,11 @@ export function App() {
     }
   }, [])
 
-  function chooseMode(next: Mode) {
+  function chooseMode(next: Mode, focusTab = false) {
+    pendingTabFocus.current = focusTab
     setDroppedFile(null)
     setDropError('')
     setMode(next)
-  }
-
-  function moveTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    let next: number
-    switch (event.key) {
-      case 'ArrowRight': next = (index + 1) % modes.length; break
-      case 'ArrowLeft': next = (index + modes.length - 1) % modes.length; break
-      case 'Home': next = 0; break
-      case 'End': next = modes.length - 1; break
-      default: return
-    }
-    event.preventDefault()
-    chooseMode(modes[next].id)
-    tabs.current[next]?.focus()
   }
 
   return (
@@ -125,30 +106,18 @@ export function App() {
       </header>
       <main className="shell">
         <Hero draggingFile={draggingFile} />
-        <div id="inspection-input" className="mode-tabs glass inline-grid grid-cols-3" role="tablist"
-          aria-label="Inspection input" tabIndex={-1}>
-          {modes.map(({ id, label, icon: Icon }, index) => (
-            <button
-              key={id}
-              type="button"
-              className="mode-tab flex items-center justify-center"
-              role="tab"
-              aria-selected={id === mode}
-              aria-controls="inspection-panel"
-              id={'tab-' + id}
-              tabIndex={id === mode ? 0 : -1}
-              ref={(button) => { tabs.current[index] = button }}
-              onClick={() => chooseMode(id)}
-              onKeyDown={(event) => moveTab(event, index)}
-            >
-              <Icon size={23} strokeWidth={1.75} aria-hidden="true" />{label}
-            </button>
-          ))}
-        </div>
         {health?.message && !health.ready && <p className="model-message" role="alert">{health.message}</p>}
         {dropError && <p className="error-line drop-error" role="alert">{dropError}</p>}
-        <Workbench key={mode} mode={mode} threshold={threshold} setThreshold={setThreshold}
-          draggingFile={draggingFile} droppedFile={droppedFile} />
+        <Workbench
+          key={mode}
+          mode={mode}
+          onChooseMode={chooseMode}
+          pendingTabFocus={pendingTabFocus}
+          threshold={threshold}
+          setThreshold={setThreshold}
+          draggingFile={draggingFile}
+          droppedFile={droppedFile}
+        />
       </main>
     </>
   )
