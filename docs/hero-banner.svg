@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="WeldScope animated hero banner">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#140c0a"/>
+      <stop offset="52%" stop-color="#1c0f0c"/>
+      <stop offset="100%" stop-color="#12090a"/>
+    </linearGradient>
+    <radialGradient id="glowLeft" cx="22%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#ff6a00" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#b91c1c" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#140c0a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowRight" cx="78%" cy="45%" r="44%">
+      <stop offset="0%" stop-color="#dc2626" stop-opacity="0.24"/>
+      <stop offset="60%" stop-color="#ea580c" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#140c0a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff6a00"/>
+      <stop offset="55%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <linearGradient id="strokeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff7b1c"/>
+      <stop offset="60%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+    <linearGradient id="laserGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff6a00" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#ff7b1c" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#dc2626" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="weldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2b2120"/>
+      <stop offset="50%" stop-color="#3c2b28"/>
+      <stop offset="100%" stop-color="#221716"/>
+    </linearGradient>
+    <clipPath id="cardClip">
+      <rect x="690" y="54" width="456" height="312" rx="18"/>
+    </clipPath>
+    <style>
+      .wave { fill: none; stroke-linecap: round; }
+      .w1 { stroke: rgba(255, 138, 76, 0.16); stroke-width: 1.4; animation: drift1 9s ease-in-out infinite alternate; }
+      .w2 { stroke: rgba(220, 38, 38, 0.16); stroke-width: 1.2; animation: drift2 11s ease-in-out infinite alternate; }
+      .w3 { stroke: rgba(255, 255, 255, 0.08); stroke-width: 1; animation: drift1 13s ease-in-out infinite alternate-reverse; }
+      @keyframes drift1 { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
+      @keyframes drift2 { from { transform: translateY(7px); } to { transform: translateY(-7px); } }
+
+      .phrase {
+        font-family: 'Segoe UI', Inter, Arial, sans-serif;
+        font-size: 46px;
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        fill: transparent;
+        stroke: url(#strokeGrad);
+        stroke-width: 1.8;
+      }
+      .p1 { animation: cycle1 9s ease-in-out infinite; }
+      .p2 { animation: cycle2 9s ease-in-out infinite; }
+      .p3 { animation: cycle3 9s ease-in-out infinite; }
+      @keyframes cycle1 {
+        0%, 26% { opacity: 1; transform: translateY(0); }
+        32%, 94% { opacity: 0; transform: translateY(-10px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes cycle2 {
+        0%, 28% { opacity: 0; transform: translateY(10px); }
+        34%, 60% { opacity: 1; transform: translateY(0); }
+        66%, 100% { opacity: 0; transform: translateY(-10px); }
+      }
+      @keyframes cycle3 {
+        0%, 62% { opacity: 0; transform: translateY(10px); }
+        68%, 94% { opacity: 1; transform: translateY(0); }
+        100% { opacity: 0; transform: translateY(-10px); }
+      }
+
+      .scanBeam { animation: sweep 4.5s ease-in-out infinite; }
+      @keyframes sweep {
+        0% { transform: translateX(0px); }
+        50% { transform: translateX(392px); }
+        100% { transform: translateX(0px); }
+      }
+
+      .boxGood { animation: pulseGood 4.5s ease-in-out infinite; }
+      .boxBad { animation: pulseBad 4.5s ease-in-out infinite; }
+      .boxDefect { animation: pulseDefect 4.5s ease-in-out infinite; }
+      @keyframes pulseGood {
+        0%, 10%, 90%, 100% { opacity: 0.72; }
+        25%, 65% { opacity: 1; }
+      }
+      @keyframes pulseBad {
+        0%, 22%, 100% { opacity: 0.65; }
+        42%, 75% { opacity: 1; }
+      }
+      @keyframes pulseDefect {
+        0%, 38%, 100% { opacity: 0.6; }
+        55%, 82% { opacity: 1; }
+      }
+
+      .statusDot { animation: blink 2s ease-in-out infinite; }
+      @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    </style>
+  </defs>
+
+  <!-- Background & Warm Orange/Dark-Red Atmosphere -->
+  <rect width="1200" height="420" rx="22" fill="url(#bg)"/>
+  <rect width="1200" height="420" rx="22" fill="url(#glowLeft)"/>
+  <rect width="1200" height="420" rx="22" fill="url(#glowRight)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="418.5" rx="21.5" fill="none" stroke="rgba(255,140,80,0.22)" stroke-width="1.5"/>
+
+  <!-- Smooth Flowing Wave Lines -->
+  <g>
+    <path class="wave w3" d="M-40,70 C240,40 480,105 760,72 C960,48 1100,82 1240,65"/>
+    <path class="wave w1" d="M-40,122 C220,152 500,88 780,130 C980,158 1120,108 1240,126"/>
+    <path class="wave w2" d="M-40,180 C260,145 520,210 800,175 C1000,152 1120,192 1240,174"/>
+    <path class="wave w1" d="M-40,245 C230,275 490,210 770,248 C970,274 1110,226 1240,244"/>
+    <path class="wave w2" d="M-40,305 C260,278 510,336 790,300 C990,276 1120,318 1240,298"/>
+    <path class="wave w3" d="M-40,360 C240,384 480,332 760,362 C960,382 1110,348 1240,364"/>
+  </g>
+
+  <!-- Left Copy -->
+  <g transform="translate(62, 64)">
+    <!-- Pill Badge -->
+    <rect x="0" y="0" width="296" height="32" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(255,122,40,0.38)" stroke-width="1"/>
+    <circle class="statusDot" cx="18" cy="16" r="4.5" fill="#22c55e"/>
+    <text x="32" y="20.5" fill="#fed7aa" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0.8">WELDSCOPE · YOLO26N ONNX</text>
+
+    <!-- Main Headline -->
+    <text x="0" y="96" fill="#fff7ed" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="58" font-weight="800" letter-spacing="-2.2">Inspect welds.</text>
+
+    <!-- Animated Outlined Phrases -->
+    <g transform="translate(0, 154)">
+      <text class="phrase p1" x="0" y="0">Image by image.</text>
+      <text class="phrase p2" x="0" y="0">Frame by frame.</text>
+      <text class="phrase p3" x="0" y="0">In real time.</text>
+    </g>
+
+    <!-- Summary Pill -->
+    <rect x="0" y="182" width="536" height="38" rx="19" fill="rgba(255,255,255,0.06)" stroke="rgba(255,106,0,0.28)" stroke-width="1"/>
+    <circle cx="20" cy="201" r="4.5" fill="url(#accentGrad)"/>
+    <text x="34" y="205.5" fill="#f5d0ba" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="14.5" font-weight="500">FastAPI + React 19 + ONNX Runtime · Images, Videos &amp; Live Webcam</text>
+
+    <!-- CTA Visual -->
+    <rect x="0" y="242" width="186" height="44" rx="12" fill="url(#accentGrad)"/>
+    <text x="24" y="269" fill="#ffffff" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="15" font-weight="700">Live Inspection UI</text>
+    <rect x="200" y="242" width="194" height="44" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+    <text x="220" y="269" fill="#f5d0ba" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="14" font-weight="600">512 MB Free-Tier Ready</text>
+  </g>
+
+  <!-- Right Interactive-Style Weld Inspection Preview Card -->
+  <g>
+    <rect x="690" y="54" width="456" height="312" rx="18" fill="#1a1110" stroke="rgba(255,140,80,0.32)" stroke-width="1.2"/>
+    <g clip-path="url(#cardClip)">
+      <!-- Card Header -->
+      <rect x="690" y="54" width="456" height="44" fill="rgba(255,255,255,0.04)"/>
+      <line x1="690" y1="98" x2="1146" y2="98" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+      <text x="710" y="81" fill="#fff7ed" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="13.5" font-weight="700">Inspection preview</text>
+      <!-- Mini Mode Pills -->
+      <rect x="936" y="64" width="192" height="24" rx="7" fill="rgba(255,255,255,0.06)"/>
+      <rect x="939" y="67" width="60" height="18" rx="5" fill="url(#accentGrad)"/>
+      <text x="953" y="80" fill="#ffffff" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="10.5" font-weight="700">Image</text>
+      <text x="1014" y="80" fill="#d6b8ad" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="10.5" font-weight="600">Video</text>
+      <text x="1068" y="80" fill="#d6b8ad" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="10.5" font-weight="600">Webcam</text>
+
+      <!-- Weld Plate Stage -->
+      <rect x="708" y="114" width="420" height="202" rx="12" fill="#0d090a" stroke="rgba(255,255,255,0.08)"/>
+      <!-- Metal Weld Seam Illustration -->
+      <rect x="726" y="164" width="384" height="106" rx="8" fill="url(#weldMetal)"/>
+      <!-- Good Weld Bead (Left) -->
+      <g stroke="#9ca3af" stroke-width="2" fill="none" opacity="0.65">
+        <path d="M746,214 q8,-14 16,0 t16,0 t16,0 t16,0 t16,0 t16,0 t16,0 t16,0 t16,0"/>
+        <path d="M746,222 q8,-14 16,0 t16,0 t16,0 t16,0 t16,0 t16,0 t16,0 t16,0 t16,0"/>
+      </g>
+      <!-- Bad Weld / Spatter (Right) -->
+      <g stroke="#9ca3af" stroke-width="1.8" fill="none" opacity="0.55">
+        <path d="M926,216 l12,-14 l10,18 l14,-16 l12,15 l16,-12 l14,16 l12,-10 l14,14"/>
+      </g>
+      <circle cx="964" cy="242" r="3" fill="#6b7280"/>
+      <circle cx="984" cy="196" r="2.5" fill="#6b7280"/>
+      <circle cx="1014" cy="238" r="3.5" fill="#6b7280"/>
+
+      <!-- Detection Boxes -->
+      <!-- Good Weld -->
+      <g class="boxGood">
+        <rect x="738" y="182" width="164" height="68" rx="4" fill="rgba(34,197,94,0.12)" stroke="#4ade80" stroke-width="2"/>
+        <rect x="738" y="161" width="102" height="20" rx="4" fill="#4ade80"/>
+        <text x="745" y="175" fill="#052e16" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="11" font-weight="800">Good Weld 92%</text>
+      </g>
+      <!-- Bad Weld -->
+      <g class="boxBad">
+        <rect x="918" y="180" width="174" height="72" rx="4" fill="rgba(251,113,133,0.14)" stroke="#fb7185" stroke-width="2"/>
+        <rect x="918" y="159" width="96" height="20" rx="4" fill="#fb7185"/>
+        <text x="925" y="173" fill="#4c0519" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="11" font-weight="800">Bad Weld 88%</text>
+      </g>
+      <!-- Defect -->
+      <g class="boxDefect">
+        <rect x="994" y="218" width="52" height="38" rx="4" fill="rgba(251,146,60,0.18)" stroke="#fb923c" stroke-width="2"/>
+        <rect x="994" y="258" width="72" height="19" rx="4" fill="#fb923c"/>
+        <text x="1001" y="271" fill="#431407" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="10.5" font-weight="800">Defect 79%</text>
+      </g>
+
+      <!-- Animated Laser Scan Sweep -->
+      <g class="scanBeam">
+        <rect x="716" y="120" width="16" height="190" fill="url(#laserGrad)" opacity="0.55"/>
+        <line x1="724" y1="120" x2="724" y2="310" stroke="#ff8c42" stroke-width="2"/>
+      </g>
+
+      <!-- Card Footer Metrics -->
+      <text x="710" y="346" fill="#d6b8ad" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="11.5" font-weight="600">Confidence threshold: 25%</text>
+      <text x="1010" y="346" fill="#fdba74" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="11.5" font-weight="700">ONNX CPU · ~132 MB</text>
+    </g>
+  </g>
+</svg>
